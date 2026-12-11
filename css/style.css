@@ -266,6 +266,14 @@ h1, h2, h3, h4 { font-family: var(--display); }
   color: var(--ink-soft);
   margin: 0 0 20px;
 }
+/* The intro paragraphs are justified like the .feat-desc summaries, with
+   hyphenation for the same reason (see there). :not(.tagline) keeps the
+   one-line mono tagline out of it: when it wraps on a phone, justify would
+   stretch its first line across the column. */
+.hero-text p:not(.tagline) {
+  text-align: justify;
+  hyphens: auto;
+}
 .tagline::after {
   content: "▍";
   margin-left: 5px;
@@ -487,8 +495,8 @@ h1, h2, h3, h4 { font-family: var(--display); }
      without it opens rivers of white space between words. Chrome hyphenates
      off the lang attribute, which js/i18n.js keeps in step with the picker
      (en / zh-CN / ja) — so this quietly stops working if that is ever
-     dropped. Only these summaries are justified; the ragged right elsewhere
-     is what keeps the page from reading like a column of newsprint. */
+     dropped. Only these summaries and the hero intro are justified; the
+     ragged right elsewhere keeps the page from reading like newsprint. */
   text-align: justify;
   hyphens: auto;
 }
