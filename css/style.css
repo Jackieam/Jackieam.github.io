@@ -266,6 +266,12 @@ h1, h2, h3, h4 { font-family: var(--display); }
   color: var(--ink-soft);
   margin: 0 0 20px;
 }
+/* The tagline is one line of mono, so the prose measure does not apply to
+   it: 64ch of its own (wider) font is narrower than the string, which used
+   to push the last word onto a line of its own. It may use the whole text
+   column instead and only wraps once the column itself runs out. */
+.hero-text .tagline { max-width: none; }
+
 /* The intro paragraphs are justified like the .feat-desc summaries, with
    hyphenation for the same reason (see there). :not(.tagline) keeps the
    one-line mono tagline out of it: when it wraps on a phone, justify would
@@ -600,13 +606,17 @@ a.ribbon:hover {
 /* Every publication row carries a teaser. The four papers that also have a
    Selected Recent Work card deliberately repeat that card's figure here, so a
    paper reads as the same thing in both places. That is a chosen trade: the
-   same four images appear twice on the page, and each row is pinned to its
-   image height whatever the text length. Distinct `-pub` figures were tried
-   and rejected. */
-.pub-teaser { flex: 0 0 232px; margin: 0; }
+   same four images appear twice on the page. Distinct `-pub` figures were
+   tried and rejected.
+
+   The teaser is 168x112 (3:2, like the 660x440 sources). A row's text is
+   usually three lines -- title, authors, badges, about 95px -- so at the old
+   232x155 the image pinned every row to its own height and left the lower
+   third of the card empty. At 112px the image and the text end together. */
+.pub-teaser { flex: 0 0 168px; margin: 0; }
 .pub-teaser img {
-  width: 232px;
-  height: 155px;
+  width: 168px;
+  height: 112px;
   object-fit: cover;
   border: 1px solid var(--line-bright);
   border-radius: 9px;
@@ -717,12 +727,16 @@ a.lk:hover {
   border: 2px solid var(--accent);
   box-shadow: var(--glow-faint);
 }
+/* The column is sized to the longest range on the page, "Apr 2023 – Mar
+   2026" (~152px in this mono), and never wraps. At the old 132px every full
+   range broke after the dash and the year dangled on a second line. */
 .cv-when {
-  flex: 0 0 132px;
+  flex: 0 0 158px;
   font-family: var(--mono);
   font-size: 0.8rem;
   color: var(--ink-soft);
   padding-top: 3px;
+  white-space: nowrap;
 }
 .cv-detail { font-size: 0.88rem; color: var(--ink-soft); }
 
@@ -1140,8 +1154,6 @@ a.lk:hover {
   .hero-photo img { width: 200px; height: 260px; }
   .feat-teaser { flex-basis: 260px; }
   .feat-teaser img { width: 260px; height: 173px; }
-  .pub-teaser { flex-basis: 190px; }
-  .pub-teaser img { width: 190px; height: 127px; }
 }
 
 
@@ -1157,8 +1169,18 @@ a.lk:hover {
     width: 100%; max-width: 360px; height: auto; aspect-ratio: 3 / 2;
   }
   .news-list time { flex-basis: 74px; }
-  .cv-when { flex-basis: 100px; }
-  .topnav-links { gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+  /* Date above the entry, not beside it. As a side column the date took
+     ~120px of a 340px line and squeezed each entry into five or six short
+     lines. Stacked, the entry gets the full width. */
+  .cv-list li { flex-direction: column; gap: 1px; }
+  .cv-when { flex-basis: auto; }
+  /* One row: name, language, theme. The four section links are dropped down
+     here -- wrapped onto a second row they made the sticky bar ~140px tall,
+     a tenth of the screen, and broke the name in two. The page is a single
+     column in section order on a phone, so scrolling covers it. */
+  .brand { white-space: nowrap; }
+  .topnav-links { gap: 10px; }
+  .topnav-links a { display: none; }
   .footer { flex-direction: column; align-items: flex-start; gap: 14px; }
   /* the row moves to the left edge down here, so the panel hangs off it */
   .tele-panel { right: auto; left: 0; }

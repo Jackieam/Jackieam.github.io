@@ -35,16 +35,21 @@
   // Keep SCALE a whole number. At 1.5 the sheet was drawn at 48 and shown at
   // 72, so every other source pixel came out twice as wide as its neighbour
   // and the pixel grid was visibly uneven. 2 is both bigger and cleaner.
-  var SCALE = 2;
+  // On a phone he is drawn at 1: at 96px he covered a quarter of the line
+  // width and sat on top of the news and card text he was standing over.
+  // The 720px here is the stylesheet's mobile breakpoint; it is read once at
+  // load, so rotating a phone keeps the size it started with until reload.
+  var SMALL = window.matchMedia("(max-width: 720px)").matches;
+  var SCALE = SMALL ? 1 : 2;
   var FRAME_PX = 48;              // source frame size in the sheet
-  var SIZE = FRAME_PX * SCALE;    // 96px on screen
+  var SIZE = FRAME_PX * SCALE;    // 96px on screen, 48px on a phone
   // Sheet geometry is measured from the image itself once it loads, so a
   // stale cached script can never slice a re-laid-out sheet wrongly (that
   // bug showed up as a second Vegeta bleeding in from the next frame).
   var SHEET_COLS = 5;
   var SHEET_ROWS = 2;
   var TICK_MS = 70;
-  var HOME_MARGIN = 18;
+  var HOME_MARGIN = SMALL ? 10 : 18;
   var MEDITATE_AFTER = 220;
 
   var FRAME = {
