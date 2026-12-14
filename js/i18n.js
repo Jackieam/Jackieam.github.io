@@ -35,6 +35,7 @@
       "about.p2": "我的研究方向包括<strong>负责任人工智能（Responsible AI）</strong>、<strong>视觉上下文学习（visual in-context learning）</strong>，以及<strong>视觉-语言模型的安全与对齐</strong>。此外，我也关注医学影像分析与医疗领域的 AI 应用。",
 
       "news.title": "动态",
+      "news.sarashina.t": "2026.12", "news.sarashina.b": "我们发布了 <a href=\"https://www.sbintuitions.co.jp/blog/entry/2026/12/03/123347\">Sarashina3.2v nano thinking</a>，这是 <strong>SB Intuitions</strong> 从零自主研发的原生多模态 LLM。",
       "news.emnlp.t": "2026.08", "news.emnlp.b": "<em>Do VLMs Share Safety Neurons Across Modalities?</em> 被 <strong>EMNLP 2026</strong>（主会议）接收。",
       "news.1.t": "2026.04", "news.1.b": "加入 <strong>SB Intuitions</strong>，担任 Research Scientist，从事 Responsible AI 的研究与开发。",
       "news.phd.t": "2026.03", "news.phd.b": "于大阪大学取得<strong>博士学位</strong>。",
@@ -134,6 +135,7 @@
       "about.p2": "研究テーマは、<strong>Responsible AI</strong>、<strong>視覚的インコンテキスト学習（visual in-context learning）</strong>、<strong>視覚言語モデルの安全性とアライメント</strong>です。医用画像解析や医療分野への AI 応用にも関心があります。",
 
       "news.title": "ニュース",
+      "news.sarashina.t": "2026.12", "news.sarashina.b": "<a href=\"https://www.sbintuitions.co.jp/blog/entry/2026/12/03/123347\">Sarashina3.2v nano thinking</a> をリリースしました。<strong>SB Intuitions</strong> がフルスクラッチで開発した Native Multimodal LLM です。",
       "news.emnlp.t": "2026.08", "news.emnlp.b": "<em>Do VLMs Share Safety Neurons Across Modalities?</em> が <strong>EMNLP 2026</strong>（Main Conference）に採択されました。",
       "news.1.t": "2026.04", "news.1.b": "<strong>SB Intuitions</strong> にリサーチサイエンティストとして入社。Responsible AI の研究開発に従事。",
       "news.phd.t": "2026.03", "news.phd.b": "大阪大学にて<strong>博士号</strong>を取得。",
