@@ -15,8 +15,12 @@
   var DICT = {
     /*  English normally lives in the HTML and is snapshotted from it, so
         this block only needs the strings that no element carries — the
-        ones js/telemetry.js and js/vegeta.js build at runtime. */
+        ones js/telemetry.js, js/vegeta.js and js/main.js build at runtime.
+        {n} in news.more is the total number of news items. */
     en: {
+      "news.more": "Show all ({n})",
+      "news.less": "Show less",
+
       "pet.off": "Turn it off",
       "pet.on": "Turn it on",
 
@@ -102,6 +106,9 @@
 
       "footer.pet": "页面角落镇守着像素超赛魔人贝吉塔——点击任意位置，他就朝那里开火。",
       "footer.credit": "像素图为手绘同人作品，《龙珠》版权归原作者所有。",
+      "news.more": "显示全部（{n}）",
+      "news.less": "收起",
+
       "pet.off": "让他走",
       "pet.on": "请他回来",
 
@@ -202,6 +209,9 @@
 
       "footer.pet": "ページの隅を守るピクセルの超サイヤ人・魔人ベジータ。クリックした場所へ撃ち込みます。",
       "footer.credit": "スプライトは手描きのファンアートです。ドラゴンボールの権利は原著作者に帰属します。",
+      "news.more": "すべて表示（{n}）",
+      "news.less": "閉じる",
+
       "pet.off": "オフにする",
       "pet.on": "オンにする",
 

@@ -430,6 +430,28 @@ h1, h2, h3, h4 { font-family: var(--display); }
   padding-top: 3px;
 }
 
+/* The fold: js/main.js hides all but the newest few items and adds this
+   button under the list (see there for why it is not in the markup).
+   `.news-list li` is display:flex, and an author rule beats the browser's
+   own [hidden] rule, so the attribute needs spelling out here or the hidden
+   items stay on screen. The button sits at the left edge, under the dates,
+   and borrows their mono face so it reads as part of that column. */
+.news-list li[hidden] { display: none; }
+.news-more {
+  margin: 4px 0 0;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.news-more::before { content: "+ "; color: var(--accent); }
+.news-more[aria-expanded="true"]::before { content: "− "; }
+.news-more:hover { color: var(--accent); text-shadow: var(--glow-faint); }
+
 /* ---------------------- selected recent work ----------------------- */
 
 .feat {

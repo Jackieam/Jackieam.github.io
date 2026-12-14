@@ -1,5 +1,5 @@
 /* Theme (always follows the OS; the ◐ toggle overrides it for the current
-   view only) + footer year + a tiny console hello. */
+   view only) + the News fold + footer year + a tiny console hello. */
 
 (function () {
   "use strict";
@@ -36,6 +36,55 @@
     btn.addEventListener("click", function () {
       root.dataset.theme = showingLight() ? "dark" : "light";
     });
+  }
+
+  /*  News fold. The list shows its newest NEWS_KEEP items; the rest sit
+      behind a "Show all (n)" button that this script adds below the list.
+
+      It is done here, not in the markup, so that with scripts off nothing is
+      hidden and there is no dead button: the HTML is simply the whole list.
+      The older items get the `hidden` attribute (the stylesheet has a rule
+      for it -- `.news-list li` is display:flex, which would otherwise beat
+      the browser's own [hidden] rule), so the count lives in this one place.
+
+      One item is never hidden on its own: a button that reveals a single
+      line costs as much room as the line. Nothing happens until the list is
+      at least two longer than NEWS_KEEP.
+
+      The label comes from js/i18n.js ("news.more" / "news.less"), which loads
+      after this file -- hence the English fallback for the first paint and
+      the relabel on "sitelang", the event i18n.js fires when the language
+      changes. The fold always starts closed; it is not remembered. */
+  var NEWS_KEEP = 5;
+  var newsList = document.querySelector(".news-list");
+  var newsItems = newsList ? newsList.querySelectorAll("li") : [];
+  if (newsItems.length > NEWS_KEEP + 1) {
+    var older = Array.prototype.slice.call(newsItems, NEWS_KEEP);
+    var more = document.createElement("button");
+    more.type = "button";
+    more.className = "news-more";
+    if (!newsList.id) newsList.id = "news-list";
+    more.setAttribute("aria-controls", newsList.id);
+
+    var word = function (key, fallback) {
+      var v = window.siteI18n ? window.siteI18n.t(key) : key;
+      return v === key ? fallback : v;
+    };
+    var paint = function (open) {
+      older.forEach(function (li) { li.hidden = !open; });
+      more.setAttribute("aria-expanded", open ? "true" : "false");
+      more.textContent = open
+        ? word("news.less", "Show less")
+        : word("news.more", "Show all ({n})").replace("{n}", newsItems.length);
+    };
+    more.addEventListener("click", function () {
+      paint(more.getAttribute("aria-expanded") !== "true");
+    });
+    document.addEventListener("sitelang", function () {
+      paint(more.getAttribute("aria-expanded") === "true");
+    });
+    paint(false);
+    newsList.insertAdjacentElement("afterend", more);
   }
 
   var year = document.getElementById("year");
