@@ -379,6 +379,327 @@ h1, h2, h3, h4 { font-family: var(--display); }
 }
 .contact-row svg { width: 15px; height: 15px; }
 
+/* ----------------------- "Destroy this page" ----------------------- */
+/* js/wreck.js. The controls are dark in both themes: they float over a page
+   that is being blown up, and have to stay readable on whatever is left of
+   it. Gold is Vegeta's aura and means "press this"; the balls are orange,
+   the radar green, and nothing else in here gets a colour. */
+
+.dball {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+}
+.dball canvas { display: block; width: 100%; height: 100%; }   /* ray traced in js/wreck.js */
+
+/* --- the way in: a low bar at the foot of the page, already broken --- */
+/* Words, the split with the seven balls, the button. The split and its cracks
+   are one canvas under all three, drawn in js/wreck.js; it reads the boxes to
+   know where the balls are and which parts to keep clear. */
+.gate {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0 58px;
+  min-height: 104px;
+  box-sizing: border-box;
+  padding: 14px 26px;
+  margin-top: 64px;
+  overflow: hidden;
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.gate[hidden] { display: none; }
+.gate-hole { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gate-text { position: relative; z-index: 1; justify-self: start; }
+.gate-text h2 { margin: 0; font-size: 1.3rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; white-space: nowrap; }
+.gate-text p { margin: 3px 0 0; max-width: 27em; font-size: 0.92rem; line-height: 1.5; color: var(--ink-soft); text-wrap: pretty; }
+
+/* seven in a row, a tenth of a ball between neighbours */
+.gate-balls {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 0.1em;
+  font-size: 40px;
+}
+.gate-balls::before {
+  content: "";
+  position: absolute;
+  inset: -0.6em -0.9em;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 178, 70, 0.62), rgba(255, 150, 40, 0.22) 62%, transparent);
+  animation: calling 3.4s ease-in-out infinite;
+}
+@keyframes calling { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+.gate-balls .dball { position: relative; box-shadow: 0 0.13em 0.22em rgba(0, 0, 0, 0.75); }
+.gate.scattered .gate-balls { visibility: hidden; }          /* they are behind the page now */
+
+.wreck-start {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 11px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: #ffd460;
+  color: #201703;
+  font-family: var(--sans);
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+.wreck-start:hover { background: #ffe08c; box-shadow: 0 0 0 5px rgba(255, 212, 96, 0.28); }
+
+/* --- the page while the game runs --- */
+.wrecked { visibility: hidden !important; }
+.wrecking { user-select: none; -webkit-user-select: none; overflow-x: clip; }     /* a jolt must not make a phone's page pan */
+.wrecking main, .wrecking main a, .wrecking main button { cursor: crosshair; }
+.wrecking .topnav { visibility: hidden; }          /* the bar takes its place */
+.mended { animation: mend 0.6s ease-out backwards; }
+@keyframes mend {
+  from { opacity: 0; filter: brightness(2.4) sepia(0.6); }
+}
+
+.ground { position: absolute; inset: 0 0 auto 0; overflow: hidden; z-index: 1; pointer-events: none; }
+/* what a broken block leaves behind, drawn by js/wreck-fx.js; the embers are a
+   sheet of their own so that they can cool */
+.hole, .ember { position: absolute; transition: opacity 0.45s; }
+.ember { animation: cool 5.5s ease-out forwards; }
+@keyframes cool {
+  0% { opacity: 1; }
+  8% { opacity: 0.72; } 13% { opacity: 0.95; } 24% { opacity: 0.6; } 30% { opacity: 0.74; }
+  100% { opacity: 0; }
+}
+.hole.closing, .ember.closing { opacity: 0; animation: none; }
+/* everything that moves. Under the controls and the mascot, over the page */
+.wreck-fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 150; pointer-events: none; }
+
+/* --- controls --- */
+.wreck {
+  --w-bg: #0a0e15;
+  --w-ink: #eef3f8;
+  --w-soft: #a9b6c5;
+  --w-line: #2f3d53;
+  --w-gold: #ffd460;
+  font-family: var(--sans);
+  color: var(--w-ink);
+}
+.wreck[hidden], .wreck [hidden] { display: none; }
+.wreck:focus { outline: none; }
+.wreck :focus-visible { outline-color: var(--w-gold); }
+.wreck-bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-height: 54px;
+  box-sizing: border-box;
+  padding: 8px max(24px, calc((100vw - var(--page)) / 2 + 24px));
+  background: var(--w-bg);
+  border-bottom: 1px solid var(--w-line);
+}
+.wreck-balls { display: inline-flex; gap: 8px; font-size: 27px; }
+/* an empty slot is the same ball with the light off */
+.wreck-balls .dball { filter: grayscale(1) brightness(0.34); }
+.wreck-balls .dball.got { filter: none; animation: got 0.4s ease-out; }
+@keyframes got { 40% { transform: scale(1.45); box-shadow: 0 0 20px 6px rgba(255, 200, 80, 0.8); } }
+.wreck-time { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-right: auto; }
+.dball.flying {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 260;
+  pointer-events: none;
+  box-shadow: 0 0 0.5em 0.12em rgba(255, 190, 70, 0.6);
+}
+.dball.flying canvas { animation: ember-off 0.4s ease-out; }     /* it comes out of the glare of a find */
+@keyframes ember-off { from { filter: brightness(1.22) saturate(1.12); } }
+/* the name of the ball that has just been found, under it */
+.wreck-find {
+  position: fixed;
+  z-index: 210;
+  margin: 0;
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s;
+  padding: 12px 64px 20px;
+  background: radial-gradient(closest-side, rgba(5, 8, 12, 0.66), rgba(5, 8, 12, 0.4) 55%, transparent);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 2px 18px rgba(0, 0, 0, 0.9);
+}
+.wreck-find.on { opacity: 1; }
+.wreck-find b { display: block; font: 700 clamp(1.6rem, 5vw, 2.3rem)/1.2 var(--display); letter-spacing: -0.01em; color: #fff; }
+.wreck-find span { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; color: #ffe7a6; }
+.wreck-find.on b { animation: find-in 0.42s cubic-bezier(0.16, 0.9, 0.3, 1); }
+@keyframes find-in { from { letter-spacing: 0.3em; opacity: 0; filter: blur(7px); } }
+
+.wreck-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 15px;
+  border: 1px solid var(--w-line);
+  border-radius: 9px;
+  background: var(--w-bg);
+  color: var(--w-ink);
+  font: 600 0.9rem/1.3 var(--sans);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.wreck-btn:hover:not(:disabled) { border-color: var(--w-gold); }
+.wreck-btn kbd {
+  font: 500 0.72rem/1.3 var(--mono);
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  opacity: 0.6;
+}
+.wreck-btn.main, .wreck-boom:not(:disabled) { background: var(--w-gold); border-color: var(--w-gold); color: #201703; }
+.wreck-btn.main:hover { background: #ffe08c; }
+.wreck-boom:not(:disabled) { box-shadow: 0 0 26px rgba(255, 200, 70, 0.65); }
+.wreck-boom:disabled {
+  cursor: default;
+  color: var(--w-soft);
+  background: linear-gradient(90deg, #5b4a1c var(--charge, 0%), var(--w-bg) var(--charge, 0%));
+}
+
+.wreck-dock {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  pointer-events: none;               /* only the button takes clicks, not the gaps */
+}
+.wreck-dock .wreck-btn:enabled { pointer-events: auto; }      /* until it is charged, a tap on it hits the page behind */
+.wreck-radar {
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  border: 4px solid #dfe5ec;
+  background: #0f6b3a;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45), 0 0 0 1px #8793a1;
+  box-sizing: content-box;
+}
+.wreck-hint {
+  position: fixed;
+  left: 50%;
+  top: 72px;
+  z-index: 200;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(620px, calc(100vw - 32px));
+  box-sizing: border-box;
+  margin: 0;
+  padding: 11px 18px;
+  border-radius: 11px;
+  background: var(--w-bg);
+  border: 1px solid var(--w-line);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+  transition: opacity 0.4s 1.6s;
+}
+.wreck-hint.read { opacity: 0; }
+
+/* --- the wish --- */
+.wreck-sky {
+  position: fixed;
+  inset: 0;
+  z-index: 240;
+  pointer-events: none;
+  opacity: 0;
+  background: rgba(5, 9, 14, 0.93);
+  transition: opacity 0.6s, background 0.7s;
+}
+.wreck.wish .wreck-sky { opacity: 1; pointer-events: auto; }
+.wreck.granted .wreck-sky { background: rgba(5, 9, 14, 0.3); }
+.wreck.storm .wreck-sky { background: none; }      /* the weather is on the canvas */
+.wreck.wish .wreck-bar, .wreck.wish .wreck-dock, .wreck.wish .wreck-hint { display: none; }
+.wreck-skip { position: absolute; right: 18px; top: 18px; background: rgba(10, 14, 21, 0.55); }
+.wreck.done .wreck-skip { display: none; }
+#wreck-wish {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  padding: 0 24px;
+  font: 700 clamp(1.8rem, 6vw, 3.6rem)/1.2 var(--display);
+  letter-spacing: -0.02em;
+  text-align: center;
+  text-wrap: balance;
+  color: #fff;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.8), 0 0 2px #000;
+}
+.wreck.done #wreck-wish { display: none; }
+.wreck.storm #wreck-wish {
+  place-content: end center;
+  padding-bottom: 13vh;
+  color: #fff3d6;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 2px 16px rgba(0, 0, 0, 0.95), 0 0 46px rgba(0, 0, 0, 0.8);
+  transition: opacity 0.5s;
+}
+.wreck.storm.cleared #wreck-wish { opacity: 0; }
+
+.wreck-card {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 250;
+  transform: translate(-50%, -50%);
+  width: min(400px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 26px 28px 24px;
+  background: var(--w-bg);
+  border: 1px solid var(--w-line);
+  border-radius: 16px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+}
+.wreck-card h2 { margin: 0; font-size: 1.3rem; line-height: 1.35; text-wrap: balance; }
+.wreck-final { margin: 8px 0 14px; color: var(--w-soft); font-size: 0.95rem; }
+.wreck-final b {
+  font: 700 3rem/1.1 var(--display);
+  color: var(--w-gold);
+  font-variant-numeric: tabular-nums;
+  margin-right: 8px;
+}
+.wreck-card dl { margin: 0 0 18px; font-size: 0.95rem; }
+.wreck-card dl div { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--w-line); }
+.wreck-card dt { color: var(--w-soft); }
+.wreck-card dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wreck-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+
+@media (hover: none) {
+  .wreck-btn kbd { display: none; }
+}
+/* no room for the sentence beside the balls; the game opens with the same one */
+@media (max-width: 1040px) {
+  .gate { gap: 0 min(58px, 8.9vw - 34px); }
+  .gate-balls { font-size: min(40px, 5.6vw - 12px); }
+  .gate-text p { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mended, .ember, .wreck-balls .dball.got, .wreck-find.on b, .gate-balls::before { animation: none; }
+  .wreck-find { padding: 8px 18px; border-radius: 11px; background: var(--w-bg); border: 1px solid var(--w-line); }
+}
+
 /* ---------------------------- sections ----------------------------- */
 
 .section { padding-top: 56px; }
@@ -821,6 +1142,9 @@ a.lk:hover {
   50% { filter: brightness(1.28) saturate(1.2); }
 }
 
+/* on stage in the game his fire is on the canvas behind him (js/wreck-fx.js) */
+.vg-staged .vg-aura, .vg-staged .vg-bolts { visibility: hidden; }
+
 /* --- SSJ2 lightning arcs --- */
 .vg-bolts { position: absolute; inset: -16%; pointer-events: none; }
 .vg-bolts i {
@@ -1184,6 +1508,19 @@ a.lk:hover {
 @media (max-width: 720px) {
   .hero { flex-direction: column-reverse; gap: 22px; padding-top: 32px; }
   .hero-photo img { width: 150px; height: 195px; }
+  /* the split on top, the words and the button in one line under it */
+  .gate { grid-template-columns: minmax(0, 1fr) auto; gap: 30px 10px; padding: 28px 16px 14px; margin-top: 52px; }
+  .gate-balls { order: -1; grid-column: 1 / -1; justify-self: center; font-size: clamp(27px, 9.2vw, 38px); }
+  .gate-text h2 { font-size: clamp(1rem, 4.5vw, 1.1rem); white-space: normal; text-wrap: balance; }
+  .wreck-start { padding: 9px 17px; font-size: clamp(0.8rem, 3.7vw, 0.9rem); }
+  .wreck-bar { gap: 12px; padding: 8px 14px; }
+  .wreck-balls { gap: 5px; font-size: 22px; }
+  .wreck-time { font-size: 1.05rem; }
+  .wreck-bar .wreck-btn { padding: 7px 11px; font-size: 0.82rem; }
+  .wreck-btn kbd { display: none; }
+  .wreck-dock { left: 12px; bottom: 12px; gap: 9px; }
+  .wreck-radar { width: 96px; height: 96px; border-width: 3px; }
+  .wreck-boom { max-width: calc(100vw - 202px); }     /* he stands in the other corner */
   .pub, .feat { flex-direction: column; gap: 12px; }
   .feat { padding: 18px; }
   .pub-teaser, .feat-teaser { flex-basis: auto; width: 100%; }

@@ -79,6 +79,7 @@
   var wrap = null, sprite = null, aura = null, bolts = null, bubble = null, timer = null;
   var x = 0, y = 0, facing = -1;
   var pose = "idle";
+  var auraLevel = 1;
   var busy = false;
   var blasts = 0;
   var frameNo = 0, idleTicks = 0, shake = 0;
@@ -200,7 +201,7 @@
       " scaleX(" + (sx * (1 + st)) + ") scaleY(" + (1 - st * 0.75) + ")";
   }
 
-  function setAura(level) { aura.className = "vg-aura vg-aura-" + level; }
+  function setAura(level) { auraLevel = level; aura.className = "vg-aura vg-aura-" + level; }
 
   /* `bubble` is nulled by stop(), and a line can still be in flight when the
      visitor switches him off mid-sentence — so both the call and its own
@@ -265,12 +266,12 @@
   }
 
   /** ki sphere that flies from the palm to the target */
-  function orb(from, tx, ty, done) {
+  function orb(from, tx, ty, done, ms) {
     if (STATIC) { done(); return; }     // nothing crosses the screen
     var el = document.createElement("div");
     el.className = "vg-orb";
     document.body.appendChild(el);
-    var t0 = null, DUR = 280;
+    var t0 = null, DUR = ms || 280;
     (function step(now) {
       if (!el.isConnected) return;
       if (t0 === null) t0 = now;
@@ -450,8 +451,11 @@
     finish(1950);
   }
 
-  /** his signature: everything he has left, then he reforms */
-  function finalExplosion() {
+  /** his signature: everything he has left, then he reforms.
+      js/wreck.js uses it too: `k` scales the timing (1 out on the page, less
+      in the game) and `done` runs at the moment of the blast. */
+  function finalExplosion(k, done) {
+    k = k || 1;
     busy = true; idleTicks = 0;
     setPose("charge"); setAura(3); shake = 5; vibrate = 3;
     setMotion(-5, 0);
@@ -464,19 +468,22 @@
       shake = 8; vibrate = 5;
       muzzle();
       setMotion(0, 0);
-    }, 900);
+    }, 900 * k);
 
     setTimeout(function () {
       if (!wrap) return;
       shake = 0; vibrate = 0;                  // nothing is left to tremble
-      detonate(x, y, 2);
-      detonate(x, y, 2);
-      var wash = document.createElement("div");
-      wash.className = "vg-whiteout";
-      document.body.appendChild(wash);
-      setTimeout(function () { wash.remove(); }, 900);
+      if (!stage) {
+        detonate(x, y, 2);
+        detonate(x, y, 2);
+        var wash = document.createElement("div");
+        wash.className = "vg-whiteout";
+        document.body.appendChild(wash);
+        setTimeout(function () { wash.remove(); }, 900);
+      }
       if (!STATIC) wrap.classList.add("vg-dust");   // he crumbles away
-    }, 1450);
+      if (done) done();
+    }, 1450 * k);
 
     setTimeout(function () {                    // ... and reforms
       if (!wrap) return;
@@ -486,8 +493,86 @@
       say(t("vg.back", "Hmph. Do not look so surprised."), 1800);
       rest();
       setTimeout(function () { if (wrap) wrap.classList.remove("vg-reform"); }, 700);
-    }, 2600);
+    }, 2600 * k);
   }
+
+  /* -------------------------- game hooks --------------------------- */
+  /*  What js/wreck.js ("Destroy this page") drives him with. The click
+      moves above spend a second or more on the wind-up, which is the point
+      of them out on the page and far too slow when every click has to land,
+      so in the game he fires snap shots with the same effects. While
+      `drafted` is set his own click handler stays out of the way. */
+
+  var drafted = false;
+  var guest = false;          // switched off by the visitor, on loan to the game
+  var settleTimer = null;
+  var stage = null;           // js/wreck-fx.js while the game runs: his ki is drawn there, not in the DOM
+
+  /** One snap shot, a ki sphere or a beam. False if he cannot fire right now.
+      done(x, y, blocked) runs on impact; the portrait's barrier still holds. */
+  function snapShot(tx, ty, lance, done) {
+    if (!wrap || busy) return false;
+    var stop = barrierEntry(x, y, tx, ty);
+    if (stop) { tx = stop.x; ty = stop.y; }
+    idleTicks = 0;
+    faceTowards(tx >= x ? 1 : -1);
+    setAura(2); setMotion(lance ? 13 : 11, 6);
+    muzzle();
+    function land() {
+      if (stop) barrierHit(tx, ty); else if (!stage) detonate(tx, ty, 1);
+      done(tx, ty, !!stop);
+    }
+    if (lance) {
+      setPose("galickfire");
+      if (stage) stage.beam(hand(-SIZE * 0.02), { x: tx, y: ty }, "purple");
+      else beam(hand(-SIZE * 0.02), tx, ty, "purple", 700);
+      setTimeout(land, STATIC ? 0 : 120);
+    } else {
+      setPose("point");
+      if (stage) {
+        stage.orb(hand(-SIZE * 0.06), { x: tx, y: ty }, 130, "blue");
+        setTimeout(land, 130);
+      } else orb(hand(-SIZE * 0.06), tx, ty, land, 120);
+    }
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(function () {
+      if (!wrap || busy) return;
+      setPose("smirk"); setAura(1); setMotion(0, 0);
+      idleTicks = 0;
+    }, lance ? 620 : 320);
+    return true;
+  }
+
+  window.sitePet = {
+    enter: function () {
+      drafted = true;
+      if (!wrap) { guest = true; start(); }
+    },
+    leave: function () {
+      drafted = false;
+      window.sitePet.stage(null);
+      if (guest && !enabled()) stop();
+      guest = false;
+    },
+    where: function () { return { x: x, y: y }; },
+    /** hand his effects to js/wreck-fx.js, or take them back with null */
+    stage: function (fx) {
+      stage = fx;
+      if (wrap) wrap.classList.toggle("vg-staged", !!fx);
+    },
+    glow: function () {
+      var out = !wrap || wrap.classList.contains("vg-dust");
+      return { x: x, y: y, size: SIZE, level: out ? 0 : auraLevel };
+    },
+    shoot: snapShot,
+    explode: function (done) {
+      if (!wrap || busy) return false;
+      clearTimeout(settleTimer);
+      finalExplosion(0.5, done);
+      return true;
+    },
+    say: say
+  };
 
   /* ----------------------------- loop ------------------------------ */
 
@@ -513,7 +598,7 @@
   }
 
   function onClick(e) {
-    if (!enabled() || !wrap || busy) return;
+    if (!enabled() || !wrap || busy || drafted) return;
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (isInteractive(e.target)) return;
     if (Math.abs(e.clientX - x) < SIZE * 0.5 && Math.abs(e.clientY - y) < SIZE * 0.5) return;
@@ -538,7 +623,7 @@
   /* ---------------------------- lifecycle -------------------------- */
 
   function start() {
-    if (wrap || !enabled()) return;
+    if (wrap || !(enabled() || guest)) return;
 
     wrap = document.createElement("div");
     wrap.id = "site-vegeta";
