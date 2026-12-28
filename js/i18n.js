@@ -20,6 +20,9 @@
     en: {
       "news.more": "Show all ({n})",
       "news.less": "Show less",
+      "motion.play": "Play animations",
+      "motion.short": "Motion",            // the same button where the top bar is tight
+      "motion.pause": "Pause animations",
 
       "pet.off": "Turn it off",
       "pet.on": "Turn it on",
@@ -129,6 +132,9 @@
       "footer.credit": "像素图为手绘同人作品，《龙珠》版权归原作者所有。",
       "news.more": "显示全部（{n}）",
       "news.less": "收起",
+      "motion.play": "开启动画",
+      "motion.short": "动画",
+      "motion.pause": "关闭动画",
 
       "pet.off": "让他走",
       "pet.on": "请他回来",
@@ -263,6 +269,9 @@
       "footer.credit": "スプライトは手描きのファンアートです。ドラゴンボールの権利は原著作者に帰属します。",
       "news.more": "すべて表示（{n}）",
       "news.less": "閉じる",
+      "motion.play": "アニメーションを再生",
+      "motion.short": "動き",
+      "motion.pause": "アニメーションを停止",
 
       "pet.off": "オフにする",
       "pet.on": "オンにする",

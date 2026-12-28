@@ -242,6 +242,52 @@ h1, h2, h3, h4 { font-family: var(--display); }
 }
 #lang-select option { background: var(--bg); color: var(--ink); }
 
+/* The animation switch. Windows machines often have animations turned off,
+   and browsers pass that on as prefers-reduced-motion: only those visitors
+   see it. It asks in words until it is used, then shrinks to a pause sign. */
+#motion-toggle { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  #motion-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    line-height: 1;
+    white-space: nowrap;
+    padding: 7px 10px;
+    border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--accent);
+    cursor: pointer;
+  }
+  #motion-toggle:hover { border-color: var(--accent); box-shadow: var(--glow-faint); }
+  #motion-toggle svg { width: 10px; height: 10px; flex: none; fill: currentColor; }
+  #motion-toggle :is(.pause, .short) { display: none; }
+  :root[data-motion="full"] #motion-toggle { padding: 7px 9px; border-color: var(--line); background: transparent; color: var(--ink-soft); }
+  :root[data-motion="full"] #motion-toggle:hover { border-color: var(--accent); color: var(--accent); }
+  :root[data-motion="full"] #motion-toggle :is(span, .play) { display: none; }
+  :root[data-motion="full"] #motion-toggle .pause { display: inline; }
+}
+/* Where the bar is tight -- the section links are still in it, or it is a
+   phone -- a short word, and on the narrowest phones the sign alone. */
+@media (prefers-reduced-motion: reduce) and (min-width: 721px) and (max-width: 890px),
+       (prefers-reduced-motion: reduce) and (max-width: 490px) {
+  .topnav-inner { gap: 10px; }
+  .topnav-links { gap: 12px; }
+  #motion-toggle .long { display: none; }
+  #motion-toggle .short { display: inline; }
+}
+@media (prefers-reduced-motion: reduce) and (max-width: 389px) {
+  .topnav-links { gap: 8px; }
+  #motion-toggle .short { display: none; }
+  :root #motion-toggle { padding: 7px; }
+}
+@media (prefers-reduced-motion: reduce) and (max-width: 340px) {
+  .topnav-inner { padding-inline: 16px; gap: 8px; }
+}
+
 /* ------------------------------ hero ------------------------------- */
 
 .hero {
@@ -288,7 +334,7 @@ h1, h2, h3, h4 { font-family: var(--display); }
 }
 @keyframes cursor-blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .tagline::after { animation: none; }
+  :where(:root:not([data-motion="full"])) .tagline::after { animation: none; }
 }
 
 .hero-photo {
@@ -346,7 +392,7 @@ h1, h2, h3, h4 { font-family: var(--display); }
 @media (prefers-reduced-motion: reduce) {
   /* the ping's whole point is an expanding ring, so replace it with a fade
      rather than a faster expansion */
-  .shield-ping { animation: shield-fade 0.4s linear forwards; transform: scale(2.4); }
+  :where(:root:not([data-motion="full"])) .shield-ping { animation: shield-fade 0.4s linear forwards; transform: scale(2.4); }
 }
 @keyframes shield-fade { from { opacity: 1; } to { opacity: 0; } }
 
@@ -696,8 +742,11 @@ h1, h2, h3, h4 { font-family: var(--display); }
   .gate-text p { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mended, .ember, .wreck-balls .dball.got, .wreck-find.on b, .gate-balls::before { animation: none; }
-  .wreck-find { padding: 8px 18px; border-radius: 11px; background: var(--w-bg); border: 1px solid var(--w-line); }
+  :where(:root:not([data-motion="full"])) :is(.mended, .ember),
+  :where(:root:not([data-motion="full"])) .wreck-balls .dball.got,
+  :where(:root:not([data-motion="full"])) .wreck-find.on b,
+  :where(:root:not([data-motion="full"])) .gate-balls::before { animation: none; }
+  :where(:root:not([data-motion="full"])) .wreck-find { padding: 8px 18px; border-radius: 11px; background: var(--w-bg); border: 1px solid var(--w-line); }
 }
 
 /* ---------------------------- sections ----------------------------- */
@@ -909,7 +958,7 @@ a.ribbon:hover {
   transform: translateY(-1px);
 }
 @media (prefers-reduced-motion: reduce) {
-  a.ribbon:hover { transform: none; }
+  :where(:root:not([data-motion="full"])) a.ribbon:hover { transform: none; }
 }
 
 /* -------------------------- publications --------------------------- */
@@ -943,7 +992,7 @@ a.ribbon:hover {
   transform: translateY(-2px);
 }
 @media (prefers-reduced-motion: reduce) {
-  .pub, .pub:hover { transform: none; }
+  :where(:root:not([data-motion="full"])) .pub:hover { transform: none; }
 }
 
 /* Every publication row carries a teaser. The four papers that also have a
@@ -1015,7 +1064,7 @@ a.lk:hover {
   transform: translateY(-1px);
 }
 @media (prefers-reduced-motion: reduce) {
-  a.lk:hover { transform: none; }
+  :where(:root:not([data-motion="full"])) a.lk:hover { transform: none; }
 }
 
 .lk-arxiv {
@@ -1555,33 +1604,38 @@ a.lk:hover {
 /*  shock rings, the page whiteout and the crumble/reform. Brightness   */
 /*  and opacity changes are kept — it is movement that this setting     */
 /*  asks to remove, not colour.                                        */
+/*                                                                     */
+/*  A visitor can overrule the setting with #motion-toggle, which puts  */
+/*  data-motion="full" on <html>. Every reduced-motion rule in this     */
+/*  file therefore starts with the :where() below; :where() weighs      */
+/*  nothing, so the cascade is what it would be without it.             */
 /* ================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
-  .vg-aura,
-  .vg-bolts i,
-  #site-vegeta.vg-reform,
-  .vg-beam.on { animation: none; }
+  :where(:root:not([data-motion="full"])) .vg-aura,
+  :where(:root:not([data-motion="full"])) .vg-bolts i,
+  :where(:root:not([data-motion="full"])) #site-vegeta.vg-reform,
+  :where(:root:not([data-motion="full"])) .vg-beam.on { animation: none; }
 
-  .vg-bolts { display: none; }              /* flickering arcs, nothing but motion */
+  :where(:root:not([data-motion="full"])) .vg-bolts { display: none; }              /* flickering arcs, nothing but motion */
 
   /* the telemetry panel's "scanning…" pulse — say it in colour, not motion */
-  .tele-scan { animation: none; opacity: 0.8; }
+  :where(:root:not([data-motion="full"])) .tele-scan { animation: none; opacity: 0.8; }
 
   /* the detonation flash stays, as a fade rather than a scale-up */
-  .vg-boom {
+  :where(:root:not([data-motion="full"])) .vg-boom {
     animation: vg-boom-fade 0.45s ease-out forwards;
     transform: translate(-50%, -50%) scale(1.6);
   }
   @keyframes vg-boom-fade { from { opacity: 0.95; } to { opacity: 0; } }
 
   /* rings are suppressed in JS (rings = 0); belt and braces if one appears */
-  .vg-shock { display: none; }
+  :where(:root:not([data-motion="full"])) .vg-shock { display: none; }
 
   /* the full-page wash is a big luminance jump — keep it much gentler */
-  .vg-whiteout { animation: vg-wash-soft 0.5s ease-out forwards; }
+  :where(:root:not([data-motion="full"])) .vg-whiteout { animation: vg-wash-soft 0.5s ease-out forwards; }
   @keyframes vg-wash-soft { from { opacity: 0.22; } to { opacity: 0; } }
 
   /* the speech bubble slides up 4px; fade it in place instead */
-  .vg-bubble { transform: none; }
+  :where(:root:not([data-motion="full"])) .vg-bubble { transform: none; }
 }

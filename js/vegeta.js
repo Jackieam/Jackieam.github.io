@@ -61,8 +61,9 @@
      Removing him entirely meant anyone whose OS has animation effects off
      (the default on plenty of Windows machines) saw nothing at all. What that
      setting actually asks for is no *movement*, so in STATIC mode he stands in
-     the corner, still changes pose, and his shots land without travelling. */
-  var STATIC = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+     the corner, still changes pose, and his shots land without travelling.
+     The visitor can overrule the setting at any time: js/main.js, siteMotion. */
+  var STATIC = window.siteMotion.still();
 
   function storeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private */ } }
@@ -92,7 +93,7 @@
   var vibrate = 0;                  // rhythmic tremor while charging
   var turnFrom = -1, turnTo = -1, turnStart = 0;
   var TURN_MS = 190;
-  var raf = null;
+  var raf = null, lastFrame = 0;
 
   function faceTowards(f) {
     if (STATIC) { facing = f; return; }
@@ -158,8 +159,14 @@
 
     raf = requestAnimationFrame(render);
 
-    lean += (leanTarget - lean) * 0.22;
-    tilt += (tiltTarget - tilt) * 0.22;
+    // how many 60Hz frames have gone by: a third of one on a 180Hz screen,
+    // where he would otherwise thrust and recoil three times too fast
+    var n = Math.max(0.01, Math.min(6, (now - lastFrame) * 0.06));
+    var pull = 1 - Math.pow(1 - 0.22, n);
+    lastFrame = now;
+
+    lean += (leanTarget - lean) * pull;
+    tilt += (tiltTarget - tilt) * pull;
 
     // turning: squash horizontally through zero, swapping facing at the middle
     var sx = facing;
@@ -189,7 +196,7 @@
 
     // squash & stretch straight out of how fast he is moving: he elongates
     // into a thrust and compresses when he is checked by the recoil
-    var vel = lean - prevLean;
+    var vel = (lean - prevLean) / n;
     prevLean = lean;
     var st = Math.max(-0.13, Math.min(0.13, vel * 0.045));
 
@@ -683,6 +690,19 @@
     // In STATIC mode render() runs once and stops, so no loop picks the new
     // corner up — place him again by hand.
     if (STATIC) render(0);
+  });
+
+  /* The visitor (or the OS) turned movement on or off while he stands there.
+     Off: drop whatever he was in the middle of, render() places him once and
+     ends the loop. On: start the loop again. */
+  document.addEventListener("sitemotion", function () {
+    if (STATIC === window.siteMotion.still()) return;
+    STATIC = !STATIC;
+    if (STATIC) {
+      if (turnStart) { facing = turnTo; turnStart = 0; }
+      lean = leanTarget = prevLean = tilt = tiltTarget = 0;
+    }
+    if (wrap && !raf) raf = requestAnimationFrame(render);
   });
 
   var toggle = document.getElementById("pet-toggle");

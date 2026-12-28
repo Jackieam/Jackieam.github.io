@@ -28,7 +28,7 @@
   <!-- The stylesheet carries the same ?v= as the scripts. It was once the
        only asset without one, so browsers kept serving a cached copy and new
        rules silently never arrived. Bump it with the scripts. -->
-  <link rel="stylesheet" href="css/style.css?v=45">
+  <link rel="stylesheet" href="css/style.css?v=46">
 </head>
 <body>
 
@@ -40,6 +40,9 @@
         <a href="#selected" data-i18n="nav.sel">Work</a>
         <a href="#publications" data-i18n="nav.pubs">Publications</a>
         <a href="#experience" data-i18n="nav.exp">Experience</a>
+        <!-- Shown by the stylesheet only where the OS has animations turned
+             off; js/main.js runs it and js/i18n.js holds its words. -->
+        <button id="motion-toggle" type="button"><svg viewBox="0 0 10 10" aria-hidden="true"><path class="play" d="M2 .8 9 5 2 9.2z"/><path class="pause" d="M2 1h2v8H2zM6 1h2v8H6z"/></svg><span class="long">Play animations</span><span class="short">Motion</span></button>
         <select id="lang-select" aria-label="Language">
           <option value="en">EN</option>
           <option value="ja">日本語</option>
@@ -597,12 +600,12 @@
 
   <!-- ?v= is a cache buster: bump it whenever a script or the sprite sheet
        changes shape, so a browser cannot pair new art with a stale script -->
-  <script src="js/main.js?v=45"></script>
-  <script src="js/i18n.js?v=45"></script>
-  <script src="js/vegeta.js?v=45"></script>
+  <script src="js/main.js?v=46"></script>
+  <script src="js/i18n.js?v=46"></script>
+  <script src="js/vegeta.js?v=46"></script>
   <!-- after vegeta.js: the game borrows him through window.sitePet. It fetches
        js/wreck-fx.js by itself, and only once somebody goes for the button -->
-  <script src="js/wreck.js?v=45"></script>
-  <script src="js/telemetry.js?v=45"></script>
+  <script src="js/wreck.js?v=46"></script>
+  <script src="js/telemetry.js?v=46"></script>
 </body>
 </html>

@@ -114,7 +114,7 @@
   var wrap = document.getElementById("telemetry");
   if (!wrap || !panel || !toggle || !smallCanvas || !bigCanvas || !countEl || !listEl) return;
 
-  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var reduced = window.siteMotion.still;         // js/main.js; a function, the answer can change
 
   /*  Do Not Track and Global Privacy Control both mean "do not build a
       profile of me". A country tally is about as far from a profile as a
@@ -143,7 +143,7 @@
   }
 
   function countUp(target) {
-    if (reduced || target <= 0) { render(target); return; }
+    if (reduced() || target <= 0) { render(target); return; }
     var start = performance.now(), DUR = 900;
     (function step(now) {
       var p = Math.min(1, (now - start) / DUR);
@@ -325,7 +325,7 @@
       };
     }).filter(function (m) { return m.known; });
 
-    if (reduced) paint();
+    if (reduced()) paint();
   }
 
   document.addEventListener("sitelang", function () { if (rows().length) refresh(); });
@@ -336,7 +336,7 @@
     panel.hidden = !yes;
     wrap.classList.toggle("open", yes);
     toggle.setAttribute("aria-expanded", yes ? "true" : "false");
-    if (yes) { scan(); if (reduced) paint(); }
+    if (yes) { scan(); if (reduced()) paint(); }
   }
 
   toggle.addEventListener("click", function () { open(panel.hidden); });
@@ -367,7 +367,7 @@
   }
   refreshAccent();
   var themeBtn = document.getElementById("theme-toggle");
-  if (themeBtn) themeBtn.addEventListener("click", function () { setTimeout(function () { refreshAccent(); if (reduced) paint(); }, 0); });
+  if (themeBtn) themeBtn.addEventListener("click", function () { setTimeout(function () { refreshAccent(); if (reduced()) paint(); }, 0); });
 
   function makeGlobe(canvas, css, r, dots) {
     var DPR = window.devicePixelRatio || 1;
@@ -477,13 +477,13 @@
     if (!panel.hidden) drawBig(0.8, 0);
   }
 
-  if (reduced) {
-    paint();
-  } else {
-    (function loop(now) {
-      drawSmall(now * 0.00025, now);
-      if (!panel.hidden) drawBig(now * 0.00025, now);
-      requestAnimationFrame(loop);
-    })(0);
+  var spin = 0;                                  // the pending frame; 0 while they stand still
+  function loop(now) {
+    if (reduced()) { spin = 0; paint(); return; }
+    drawSmall(now * 0.00025, now);
+    if (!panel.hidden) drawBig(now * 0.00025, now);
+    spin = requestAnimationFrame(loop);
   }
+  loop(0);
+  document.addEventListener("sitemotion", function () { if (!spin) loop(performance.now()); });
 })();

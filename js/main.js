@@ -1,5 +1,5 @@
 /* Theme (always follows the OS; the ◐ toggle overrides it for the current
-   view only) + the News fold + footer year + a tiny console hello. */
+   view only) + the animation switch + the News fold + footer year + a tiny console hello. */
 
 (function () {
   "use strict";
@@ -35,6 +35,59 @@
   if (btn) {
     btn.addEventListener("click", function () {
       root.dataset.theme = showingLight() ? "dark" : "light";
+    });
+  }
+
+  /*  Animations. A machine with animations turned off (Windows: Settings >
+      Accessibility > Visual effects) makes the browser report
+      prefers-reduced-motion, and the page then holds nearly everything still.
+      Many of those visitors never meant it for web pages, so they, and only
+      they, get #motion-toggle in the top bar. Unlike the theme its choice is
+      remembered: the OS setting is not going to change by itself, and nobody
+      should have to ask twice.
+
+      siteMotion.still() is the one answer to "should this move?" for all the
+      scripts; "sitemotion" on document says that the answer may have changed,
+      by the button or in the OS. For the stylesheet the overrule is
+      data-motion="full" on <html>.
+
+      The media query is read only here and when it reports a change: scripts
+      ask still() on every frame, and in Chromium reading .matches just before
+      the change event is due swallows the event. */
+  var asks = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var reduce = asks.matches;
+  var moveBtn = document.getElementById("motion-toggle");
+  var full = false;
+  try { full = localStorage.getItem("motion") === "full"; } catch (e) { /* private mode */ }
+
+  function labelMotion() {
+    if (!moveBtn || !window.siteI18n) return;
+    var s = window.siteI18n.t(full ? "motion.pause" : "motion.play");
+    moveBtn.querySelector(".long").textContent = s;
+    moveBtn.querySelector(".short").textContent = window.siteI18n.t("motion.short");
+    moveBtn.title = s;
+    moveBtn.setAttribute("aria-label", s);
+  }
+  function setMotion() {
+    if (full) root.dataset.motion = "full"; else delete root.dataset.motion;
+    labelMotion();
+    document.dispatchEvent(new CustomEvent("sitemotion"));
+  }
+
+  window.siteMotion = { still: function () { return reduce && !full; } };
+  if (full) root.dataset.motion = "full";
+  if (asks.addEventListener) {
+    asks.addEventListener("change", function () { reduce = asks.matches; setMotion(); });
+  }
+  document.addEventListener("sitelang", labelMotion);
+  document.addEventListener("DOMContentLoaded", labelMotion);     // i18n.js is in by then
+  if (moveBtn) {
+    moveBtn.addEventListener("click", function () {
+      full = !full;
+      try {
+        if (full) localStorage.setItem("motion", "full"); else localStorage.removeItem("motion");
+      } catch (e) { /* private mode */ }
+      setMotion();
     });
   }
 

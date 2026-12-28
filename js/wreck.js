@@ -37,7 +37,7 @@
   var startBtn = $("wreck-start"), gate = $("gate"), ui = $("wreck"), pet = window.sitePet;
   if (!startBtn || !gate || !ui || !pet) return;
 
-  var STATIC = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var STATIC = false;         // no movement (js/main.js, siteMotion); asked once per game
   var BALLS = 7;
   var CHARGE = 16;            // blocks broken by hand before Final Explosion is ready
 
@@ -60,7 +60,7 @@
   /*  js/wreck-fx.js is fetched when somebody goes for the button. Without it,
       without WebGL2 or with reduced motion the game is the same game: blocks
       go, they just do not fly. live() is "there is something to animate". */
-  var FX_URL = "js/wreck-fx.js?v=45";
+  var FX_URL = "js/wreck-fx.js?v=46";
   var fx = null, fetched = 0, waiting = [];      // fetched: 0 no, 1 on its way, 2 settled
 
   function load(done) {
@@ -898,6 +898,7 @@
 
   function begin() {
     if (S) stop();
+    STATIC = window.siteMotion.still();
     var blocks = collect();
     S = { blocks: blocks, balls: [], shots: 0, charge: 0, found: 0, t0: 0, ms: 0, over: false };
     S.balls = hide(blocks);
